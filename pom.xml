@@ -58,7 +58,7 @@
 		<!-- external libraries version-->
 		<hm.version>0.10.11</hm.version>
 		<gt.version>34.0</gt.version>
-		<closure.equation.version>1.9.2</closure.equation.version>
+		<closure.equation.version>1.10.0</closure.equation.version>
 		<!--<imagen.version>0.9.0-SNAPSHOT</imagen.version>-->
 		<java.version>17</java.version>
 		<maven.compiler.source>${java.version}</maven.compiler.source>
