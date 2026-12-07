@@ -54,7 +54,7 @@
 
 	<properties>
 		<!-- numerical libarry version-->
-		<revision>1.0.4</revision>
+		<revision>1.1.0</revision>
 		<!-- external libraries version-->
 		<hm.version>0.10.11</hm.version>
 		<gt.version>34.0</gt.version>
