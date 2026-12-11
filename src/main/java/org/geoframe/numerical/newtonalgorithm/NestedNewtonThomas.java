@@ -64,6 +64,11 @@ public class NestedNewtonThomas {
 	private List<EquationState> equationState;
 	private Thomas thomasAlg = new Thomas();
 
+	private boolean converged;
+	private int outerIterations;
+	private int innerIterations;
+	private double residual;
+
 
 
 	public NestedNewtonThomas(int nestedNewton, double newtonTolerance, int MAXITER_NEWT, int VECTOR_LENGTH, List<EquationState> equationState, double delta){
@@ -107,7 +112,20 @@ public class NestedNewtonThomas {
 
 
 
+	/**
+	 * Solves the system set with {@link #set}. The solution overwrites the array x
+	 * given to {@code set} and is returned.
+	 *
+	 * <p>
+	 * The solver stops when the outer residual drops below the tolerance or after
+	 * {@code MAXITER_NEWT} outer iterations, whichever comes first, and returns
+	 * the last iterate in both cases: {@link #converged()} tells which.
+	 */
 	public double[] solver(){
+
+		converged = false;
+		outerIterations = MAXITER_NEWT;
+		innerIterations = 0;
 
 		/*
 		 *  Initial guess
@@ -148,7 +166,10 @@ public class NestedNewtonThomas {
 			
 			outerResidual = Math.pow(outerResidual,0.5);  
 //									System.out.println("\tOuter iteration " + i + " with residual " +  outerResidual);
+			residual = outerResidual;
 			if(outerResidual < newtonTolerance) {
+				converged = true;
+				outerIterations = i;
 				break;
 			}
 
@@ -217,6 +238,7 @@ public class NestedNewtonThomas {
 					}
 					thomasAlg.set(cc,bb,lowerDiagonal,fks,KMAX);
 					dx = thomasAlg.solver();
+					innerIterations++;
 
 					//// UPDATE solution ////
 					for(int element = 0; element < KMAX; element++) {
@@ -227,6 +249,42 @@ public class NestedNewtonThomas {
 			} //// INNER CYCLE END ////
 		}
 		return x;
+	}
+
+	/**
+	 * Whether the last call to {@link #solver()} met the tolerance on the outer
+	 * residual. When false the solver stopped at {@code MAXITER_NEWT} outer
+	 * iterations and the returned values are not a solution of the system.
+	 */
+	public boolean converged() {
+		return converged;
+	}
+
+	/**
+	 * Outer (Newton) updates of the solution in the last call to
+	 * {@link #solver()}: 0 when the initial guess already met the tolerance,
+	 * {@code MAXITER_NEWT} when the tolerance was not met.
+	 */
+	public int outerIterations() {
+		return outerIterations;
+	}
+
+	/**
+	 * Inner (linearised) updates of the solution in the last call to
+	 * {@link #solver()}, summed over the outer iterations; 0 for the plain Newton
+	 * method ({@code nestedNewton == 0}).
+	 */
+	public int innerIterations() {
+		return innerIterations;
+	}
+
+	/**
+	 * Euclidean norm of the outer residual at the last check of the last call to
+	 * {@link #solver()}: below the tolerance when {@link #converged()}, the
+	 * residual before the last update otherwise.
+	 */
+	public double residual() {
+		return residual;
 	}
 
 }
