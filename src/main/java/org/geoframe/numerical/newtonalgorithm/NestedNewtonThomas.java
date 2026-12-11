@@ -193,17 +193,20 @@ public class NestedNewtonThomas {
 		 * OUTER CYCLE
 		 */
 		for(int i = 0; i < MAXITER_NEWT; i++) {
-			// the rows are summed in this order: interior cells, bottom, top
+			// the rows are summed in this order: interior cells, bottom, top; with a single
+			// cell (KMAX == 1) its row has neither neighbour
 			outerResidual = 0.0;
 			cellsWithin = true;
 			for(int element = 1; element < KMAX-1; element++) {
 				fs[element] = outerRow(element, true, true);
 				outerResidual += fs[element]*fs[element];
 			}
-			fs[0] = outerRow(0, false, true);
+			fs[0] = outerRow(0, false, KMAX > 1);
 			outerResidual += fs[0]*fs[0];
-			fs[KMAX-1] = outerRow(KMAX-1, true, false);
-			outerResidual += fs[KMAX-1]*fs[KMAX-1];
+			if(KMAX > 1) {
+				fs[KMAX-1] = outerRow(KMAX-1, true, false);
+				outerResidual += fs[KMAX-1]*fs[KMAX-1];
+			}
 
 			outerResidual = Math.pow(outerResidual,0.5);
 			residual = outerResidual;
@@ -239,10 +242,12 @@ public class NestedNewtonThomas {
 						fks[element] = innerRow(element, true, true);
 						innerResidual += fks[element]*fks[element];
 					}
-					fks[0] = innerRow(0, false, true);
+					fks[0] = innerRow(0, false, KMAX > 1);
 					innerResidual += fks[0]*fks[0];
-					fks[KMAX-1] = innerRow(KMAX-1, true, false);
-					innerResidual += fks[KMAX-1]*fks[KMAX-1];
+					if(KMAX > 1) {
+						fks[KMAX-1] = innerRow(KMAX-1, true, false);
+						innerResidual += fks[KMAX-1]*fks[KMAX-1];
+					}
 
 					innerResidual = Math.pow(innerResidual,0.5);
 
