@@ -70,6 +70,8 @@ public class NestedNewtonThomas {
 	private double roundOffSafety;
 	private boolean cellsWithin;
 
+	private BoundaryTerm topTerm = null;
+
 	private boolean converged;
 	private int outerIterations;
 	private int innerIterations;
@@ -147,6 +149,18 @@ public class NestedNewtonThomas {
 		}
 		this.cellConvergence = true;
 		this.roundOffSafety = roundOffSafety;
+	}
+
+	/**
+	 * Adds a nonlinear term to the row of the top cell (the last one, KMAX-1),
+	 * solved implicitly with the rest of the system: see {@link BoundaryTerm}. The
+	 * linear part of the boundary condition stays in the diagonals and in the
+	 * right-hand side given to {@link #set}.
+	 *
+	 * @param term the term, or null for none (the default)
+	 */
+	public void setTopBoundaryTerm(BoundaryTerm term) {
+		this.topTerm = term;
 	}
 
 	/**
@@ -277,8 +291,10 @@ public class NestedNewtonThomas {
 			f += upper;
 		}
 		dis[element] = state.dEquationState(x[element],y[element],parameterID[element],element);
+		double boundary = boundaryTerm(element);
+		f -= boundary; // exact without a term: f - 0.0 == f
 		if(cellConvergence) {
-			double terms = Math.abs(stateValue) + Math.abs(rhss[element]) + Math.abs(lower)
+			double terms = Math.abs(boundary) + Math.abs(stateValue) + Math.abs(rhss[element]) + Math.abs(lower)
 					+ Math.abs(mainDiagonal[element]*x[element]) + Math.abs(upper);
 			if(nestedNewton != 0) {
 				// the inner iterations see U as pIntegral - qIntegral, whose terms can be much
@@ -311,12 +327,26 @@ public class NestedNewtonThomas {
 			f += upper;
 		}
 		dis[element] = ( state.p(x[element],y[element],parameterID[element],element) - state.q(x_outer[element],y[element],parameterID[element],element) );
+		double boundary = boundaryTerm(element);
+		f -= boundary; // exact without a term: f - 0.0 == f
 		if(cellConvergence) {
-			double terms = Math.abs(pIntegral) + Math.abs(qLinear) + Math.abs(rhss[element]) + Math.abs(lower)
+			double terms = Math.abs(boundary) + Math.abs(pIntegral) + Math.abs(qLinear) + Math.abs(rhss[element]) + Math.abs(lower)
 					+ Math.abs(mainDiagonal[element]*x[element]) + Math.abs(upper);
 			checkCell(f, terms, mainDiagonal[element] + dis[element], x[element]);
 		}
 		return f;
+	}
+
+	/**
+	 * The value of the top boundary term at the top cell, with its derivative
+	 * subtracted from {@code dis}; 0 for the other cells and without a term.
+	 */
+	private double boundaryTerm(int element) {
+		if(topTerm == null || element != KMAX-1) {
+			return 0.0;
+		}
+		dis[element] -= topTerm.derivative(x[element]);
+		return topTerm.value(x[element]);
 	}
 
 	/** Clears {@code cellsWithin} if the residual of a cell exceeds its bound. */
