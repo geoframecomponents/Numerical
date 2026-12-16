@@ -34,9 +34,13 @@ public class NestedNewtonThomasCellConvergenceTest {
 	private static final double TOLERANCE = 1e-9;
 
 	private static NestedNewtonThomas solver(ColumnProblem problem, double[] x, boolean perCell) {
+		return solver(problem, x, perCell, 64.0);
+	}
+
+	private static NestedNewtonThomas solver(ColumnProblem problem, double[] x, boolean perCell, double safety) {
 		NestedNewtonThomas solver = new NestedNewtonThomas(1, TOLERANCE, 50, problem.cells, problem.closures, 1.0);
 		if (perCell) {
-			solver.setCellConvergence(64.0);
+			solver.setCellConvergence(safety);
 		}
 		solver.set(x, problem.y.clone(), problem.main.clone(), problem.upper.clone(), problem.lower.clone(),
 				problem.rhs.clone(), problem.cells, problem.parameterId.clone(), problem.closureId.clone());
@@ -71,6 +75,28 @@ public class NestedNewtonThomasCellConvergenceTest {
 			for (int i = 0; i < problem.cells; i++) {
 				// the two solutions differ by a few round-off units
 				assertEquals("seed " + seed + ", cell " + i, byNorm[i], byCell[i], 1e-9 * Math.abs(byNorm[i]));
+			}
+		}
+	}
+
+	/** From 1 to 1024 the factor changes neither the convergence nor, beyond 1e-11, the solution. */
+	@Test
+	public void theSolutionDoesNotDependOnTheSafetyFactor() {
+		for (int cells : new int[] { 2, 12, 40 }) {
+			for (long seed = 1; seed <= 50; seed++) {
+				ColumnProblem problem = new ColumnProblem(cells, seed);
+				double[] expected = problem.x();
+				solver(problem, expected, true, 64.0).solver();
+				for (double safety : new double[] { 1.0, 8.0, 1024.0 }) {
+					double[] x = problem.x();
+					NestedNewtonThomas solver = solver(problem, x, true, safety);
+					solver.solver();
+					assertTrue("cells " + cells + ", seed " + seed + ", safety " + safety, solver.converged());
+					for (int i = 0; i < cells; i++) {
+						assertEquals("cells " + cells + ", seed " + seed + ", safety " + safety + ", cell " + i,
+								expected[i], x[i], 1e-11 * Math.abs(expected[i]));
+					}
+				}
 			}
 		}
 	}

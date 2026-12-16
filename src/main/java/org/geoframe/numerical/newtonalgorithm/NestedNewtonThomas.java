@@ -140,8 +140,11 @@ public class NestedNewtonThomas {
 	 * <p>
 	 * By default the norm test is used, as in numerical 1.1.0.
 	 *
-	 * @param roundOffSafety the factor of the round-off floor, at least 0; 64 is
-	 *                       a safe choice for rows of a few terms
+	 * @param roundOffSafety the factor of the round-off floor, at least 0. The
+	 *                       round-off of a sum of n terms is at most about n eps
+	 *                       S_i, with n below 10 here, plus a few eps for the
+	 *                       equation of state: 64 is that with a margin. The
+	 *                       solution depends little on it
 	 */
 	public void setCellConvergence(double roundOffSafety) {
 		if (!(roundOffSafety >= 0.0) || Double.isInfinite(roundOffSafety)) {
