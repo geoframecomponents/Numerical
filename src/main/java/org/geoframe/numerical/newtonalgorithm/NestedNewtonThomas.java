@@ -153,7 +153,8 @@ public class NestedNewtonThomas {
 
 	/**
 	 * Adds a nonlinear term to the row of the top cell (the last one, KMAX-1),
-	 * solved implicitly with the rest of the system: see {@link BoundaryTerm}. The
+	 * solved implicitly with the rest of the system. Convergence is guaranteed for
+	 * a non-increasing and concave term: see {@link BoundaryTerm}. The
 	 * linear part of the boundary condition stays in the diagonals and in the
 	 * right-hand side given to {@link #set}.
 	 *
